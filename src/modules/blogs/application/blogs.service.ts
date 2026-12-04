@@ -1,0 +1,55 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import {BlogsRepository} from '../infrastructure/blogs.repository.js'
+import { BlogDto } from '../dto/blog.dto.js';
+import {Blog, BlogDocument, type BlogModelType} from '../domain/blogs.entity.js'
+import {InjectModel} from '@nestjs/mongoose'
+
+@Injectable()
+export class BlogsService {
+
+    constructor( 
+        private BlogRepo: BlogsRepository, 
+        
+        // декоратор для внедрения модели блога в сервис которая зарегистрирована в модуле через MongooseModule.forFeature({name: Blog.name, schema: BlogsSchema})
+        @InjectModel(Blog.name)
+        private BlogModel: BlogModelType, // тип модели блога, для TS
+    ) {}
+
+    async createBlog(dto: BlogDto): Promise<string> {
+        const blog: BlogDocument = this.BlogModel.createInstance({
+            name: dto.name,
+            description: dto.description,
+            websiteUrl: dto.websiteUrl,
+        })
+
+        await this.BlogRepo.save(blog)
+        return blog._id.toString()
+    }    
+
+    async deleteBlog(id: string): Promise<void> {
+
+        const blog = await this.BlogRepo.findByIdOrNotFound(id)
+        blog.makeDeleted()
+
+        await this.BlogRepo.save(blog)
+    }
+
+    async updateBlog(id: string, body: BlogDto): Promise<void> {
+        const blog = await this.BlogRepo.findByIdOrNotFound(id)
+
+        if(!blog) {
+            throw new NotFoundException('blog with this id not faund')
+        }
+
+        const newBlogInfo: BlogDocument = blog.updateInfo({name: body.name, description: body.description, websiteUrl: body.websiteUrl})
+        await this.BlogRepo.save(newBlogInfo)
+    }
+
+
+}
+
+
+
+
+
+
