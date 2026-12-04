@@ -20,6 +20,8 @@ async function bootstrap() {
 
     //специальный метод, который добавляет ко всем маршрутам /api
     app.setGlobalPrefix('api');
+    console.log('[BOOT] Starting HTTP server...');
     await app.listen(process.env.PORT ?? 3000);
+    console.log('[BOOT] Server started');
 }
 await bootstrap();
