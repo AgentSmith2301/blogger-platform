@@ -3,12 +3,12 @@ import { AppModule, ObserveInstrument } from './app.module.js';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
-    console.log('[BOOT 1] Starting NestJS...');
+    console.error('[BOOT 1] Starting NestJS...');
     const app = await NestFactory.create(AppModule, {
         instrument: ObserveInstrument,
     });
 
-    console.log('[BOOT 2] AppModule initialized');
+    console.error('[BOOT 2] AppModule initialized');
 
     // добавляем глобальный пайп валидации, который будет проверять все входящие данные на соответствие DTO
     app.useGlobalPipes(
@@ -23,8 +23,8 @@ async function bootstrap() {
 
     //специальный метод, который добавляет ко всем маршрутам /api
     app.setGlobalPrefix('api');
-    console.log('[BOOT 3] Starting HTTP server...');
+    console.error('[BOOT 3] Starting HTTP server...');
     await app.listen(process.env.PORT ?? 3000);
-    console.log('[BOOT 4] Server started');
+    console.error('[BOOT 4] Server started');
 }
 await bootstrap();
