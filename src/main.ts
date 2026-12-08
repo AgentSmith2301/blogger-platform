@@ -1,14 +1,10 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule, ObserveInstrument } from './app.module.js';
+import { AppModule } from './app.module.js';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
-    console.error('[BOOT 1] Starting NestJS...');
-    const app = await NestFactory.create(AppModule, {
-        instrument: ObserveInstrument,
-    });
-
-    console.error('[BOOT 2] AppModule initialized');
+    const app = await NestFactory.create(AppModule);
+    app.enableCors(); // разрешаем кросс-доменные запросы (CORS) для всех маршрутов и методов
 
     // добавляем глобальный пайп валидации, который будет проверять все входящие данные на соответствие DTO
     app.useGlobalPipes(
@@ -23,8 +19,6 @@ async function bootstrap() {
 
     //специальный метод, который добавляет ко всем маршрутам /api
     app.setGlobalPrefix('api');
-    console.error('[BOOT 3] Starting HTTP server...');
     await app.listen(process.env.PORT ?? 3000);
-    console.error('[BOOT 4] Server started');
 }
 await bootstrap();

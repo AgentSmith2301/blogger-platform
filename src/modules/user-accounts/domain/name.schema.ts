@@ -12,3 +12,4 @@ export class Name {
 }
 
 export const NameSchema = SchemaFactory.createForClass(Name);
+

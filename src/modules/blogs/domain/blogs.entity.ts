@@ -1,5 +1,5 @@
 import {SchemaFactory, Prop, Schema} from '@nestjs/mongoose'
-import {HydratedDocument, Model} from 'mongoose'
+import type {HydratedDocument, Model} from 'mongoose'
 import { BlogDomainDto } from './dto/create-blog.domain.dto.js';
 import { BlogAlreadyDeletedError } from './errors/blog-already-deleted.errors.js';
 

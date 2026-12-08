@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Inject } from '@nestjs/common';
 import { PostsRepository } from '../infrastructure/posts.repository.js';
 import { Post, PostDocument, type PostModelType } from '../domain/posts.entity.js';
 import { InjectModel } from '@nestjs/mongoose';
@@ -19,7 +19,8 @@ export class PostsService {
         private PostModel: PostModelType,
         private BlogExportQueryService: BlogExportQueryService,
         private PostsQueryRepository: PostsQueryRepository,
-        private CommentsExportService : CommentsExportService
+        private CommentsExportService : CommentsExportService,
+        
 
     ) {}
 

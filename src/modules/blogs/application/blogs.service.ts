@@ -1,5 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import {BlogsRepository} from '../infrastructure/blogs.repository.js'
+import { Injectable, NotFoundException, Inject } from '@nestjs/common';
+import { BlogsRepository} from '../infrastructure/blogs.repository.js'
 import { BlogDto } from '../dto/blog.dto.js';
 import {Blog, BlogDocument, type BlogModelType} from '../domain/blogs.entity.js'
 import {InjectModel} from '@nestjs/mongoose'
@@ -8,8 +8,7 @@ import {InjectModel} from '@nestjs/mongoose'
 export class BlogsService {
 
     constructor( 
-        private BlogRepo: BlogsRepository, 
-        
+        private BlogRepo: BlogsRepository,
         // декоратор для внедрения модели блога в сервис которая зарегистрирована в модуле через MongooseModule.forFeature({name: Blog.name, schema: BlogsSchema})
         @InjectModel(Blog.name)
         private BlogModel: BlogModelType, // тип модели блога, для TS
@@ -47,8 +46,6 @@ export class BlogsService {
 
 
 }
-
-
 
 
 
