@@ -11,18 +11,45 @@ import { PaginatedViewDto } from '../../../core/dto/base.paginated.view-dto.js';
 import {CommentsExportService} from '../../comments/application/comments-export.service.service.js'
 import { CommentQueryParams } from '../../comments/api/imput-dto/comment.query-dto.js';
 
+const inspectDependency = (value: unknown) => {
+    if (value === undefined) return 'undefined';
+    if (value === null) return 'null';
+
+    const dependency = value as {
+        constructor?: { name?: string };
+        modelName?: string;
+    };
+
+    return {
+        type: typeof value,
+        constructor: dependency.constructor?.name,
+        modelName: dependency.modelName,
+    };
+};
+
 @Injectable()
 export class PostsService {
     constructor(
-        private PostRepo: PostsRepository,
+        // private PostRepo: PostsRepository,
         @InjectModel(Post.name)
         private PostModel: PostModelType,
+        @Inject(BlogExportQueryService)
         private BlogExportQueryService: BlogExportQueryService,
+        @Inject(PostsQueryRepository)
         private PostsQueryRepository: PostsQueryRepository,
+        @Inject(CommentsExportService)
         private CommentsExportService : CommentsExportService,
-        
-
-    ) {}
+        @Inject(PostsRepository)
+        private PostRepo: PostsRepository,
+    ) {
+        console.error('[DI CHECK] PostsService', {
+        PostModel: inspectDependency(this.PostModel),
+        BlogExportQueryService: inspectDependency(this.BlogExportQueryService),
+        PostsQueryRepository: inspectDependency(this.PostsQueryRepository),
+        CommentsExportService: inspectDependency(this.CommentsExportService),
+        PostRepo: inspectDependency(this.PostRepo),
+        });
+    }
 
     async createPost(body: PostsDto): Promise<PostViewDto> { 
         const post: PostDocument = this.PostModel.createInstance(body);

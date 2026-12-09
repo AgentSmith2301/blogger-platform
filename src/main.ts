@@ -8,7 +8,7 @@ async function bootstrap() {
     const app = await NestFactory.create(AppModule);
 
     console.error('[BOOT 2] After NestFactory.create');
-    
+
     app.enableCors(); // разрешаем кросс-доменные запросы (CORS) для всех маршрутов и методов
 
     // добавляем глобальный пайп валидации, который будет проверять все входящие данные на соответствие DTO
@@ -32,3 +32,5 @@ async function bootstrap() {
     console.error('[BOOT 4] After app.listen');
 }
 await bootstrap();
+
+
