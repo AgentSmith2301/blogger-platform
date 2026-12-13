@@ -30,26 +30,13 @@ const inspectDependency = (value: unknown) => {
 @Injectable()
 export class PostsService {
     constructor(
-        // private PostRepo: PostsRepository,
         @InjectModel(Post.name)
         private PostModel: PostModelType,
-        @Inject(BlogExportQueryService)
         private BlogExportQueryService: BlogExportQueryService,
-        @Inject(PostsQueryRepository)
         private PostsQueryRepository: PostsQueryRepository,
-        @Inject(CommentsExportService)
         private CommentsExportService : CommentsExportService,
-        @Inject(PostsRepository)
         private PostRepo: PostsRepository,
-    ) {
-        console.error('[DI CHECK] PostsService', {
-        PostModel: inspectDependency(this.PostModel),
-        BlogExportQueryService: inspectDependency(this.BlogExportQueryService),
-        PostsQueryRepository: inspectDependency(this.PostsQueryRepository),
-        CommentsExportService: inspectDependency(this.CommentsExportService),
-        PostRepo: inspectDependency(this.PostRepo),
-        });
-    }
+    ) {}
 
     async createPost(body: PostsDto): Promise<PostViewDto> { 
         const post: PostDocument = this.PostModel.createInstance(body);

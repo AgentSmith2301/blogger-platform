@@ -28,15 +28,9 @@ export class BlogsService {
         // декоратор для внедрения модели блога в сервис которая зарегистрирована в модуле через MongooseModule.forFeature({name: Blog.name, schema: BlogsSchema})
         @InjectModel(Blog.name)
         private BlogModel: BlogModelType, // тип модели блога, для TS
-        @Inject(BlogsRepository)
         private BlogRepo: BlogsRepository,
 
-    ) {
-        console.error('[DI CHECK] BlogsService', {
-        BlogModel: inspectDependency(this.BlogModel),
-        BlogRepo: inspectDependency(this.BlogRepo),
-    });
-    }
+    ) {}
 
     async createBlog(dto: BlogDto): Promise<string> {
         const blog: BlogDocument = this.BlogModel.createInstance({
