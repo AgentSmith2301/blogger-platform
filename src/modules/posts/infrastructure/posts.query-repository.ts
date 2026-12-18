@@ -25,36 +25,30 @@ export class PostsQueryRepository {
             if(!mongoose.Types.ObjectId.isValid(blogId.toString())) throw new BadRequestException('not korekt id')
             filter = {deletedAt: null, blogId: blogId.toString()}
         } 
-        
-        // const allPosts: PostDocument [] = await this.PostModel
-        //     .find(filter)
-        //     .sort({[query.sortBy]: query.sortDirection})
-        //     .skip(query.calculateSkip())
-        //     .limit(query.pageSize)
 
         const allPosts = await this.PostModel.aggregate([
             { $match: filter}, // что ищем 
 
             { $addFields: { // обновляем поле blogId в объект ObjectId для возможности джойна с блогами
-                blogId: { $toObjectId: '$blogId' }
+                blogId: { $toObjectId: '$blogId' } // $blogId долженг иметь перед названием $ что бы обращаться к полю документа, а не к переменной
             }},
 
-            { $lookup: { 
-                from: 'blogs',
-                localField: 'blogId',
-                foreignField: '_id',
-                as: 'blog',
-                pipeline: [{$project: {name: 1, _id: 0}}]
+            { $lookup: { // джойн с блогами (подтягиваем имя блога по blogId)
+                from: 'blogs', // название коллекции в монго (в монго название коллекции всегда во множественном числе)
+                localField: 'blogId', // поле в коллекции постов по которому джойнимся
+                foreignField: '_id', // поле в коллекции блогов по которому джойнимся
+                as: 'blog', // название поля в котором будет храниться результат джойна (массив с объектами блогов)
+                pipeline: [{$project: {name: 1, _id: 0}}] // оставляем только поле name в объекте блога, _id не нужен
             }},
 
-            { $unwind: '$blog' },
+            { $unwind: '$blog' }, // разворачиваем массив blog в объект (так как джойн может вернуть массив, но нам нужен только один объект блога)
 
-            {$addFields: {
-                blogName: '$blog.name'
+            {$addFields: { // добавляем поле blogName в объект поста
+                blogName: '$blog.name' // берем имя блога из объекта blog и добавляем его в объект поста
             }},
 
-            { $project: {
-                blog: 0
+            { $project: { // оставляем только нужные поля в объекте поста
+                blog: 0 // удаляем поле blog из объекта поста
             }},
 
             { $sort: {[query.sortBy]: query.sortDirection === 'asc' ? 1 : -1}},

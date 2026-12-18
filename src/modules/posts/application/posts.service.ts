@@ -61,11 +61,13 @@ export class PostsService {
 
     async getPostsFromBlogId(blogId: string, query: PostQueryInfo): Promise<PaginatedViewDto<PostViewDto []>> {
 
+        // TODO: подумать как сделать джойн с блогами в монго без отдельного запроса на каждый пост (через агрегацию)
+        // ты и так получил название блога , теперь нужно убрать добавление поля blogName в PostViewDto.mapToView 
         // interface PostWithBlogName extend PostDocument {
         //     blogName: string;
         // }
 
-        const [posts, totalCount]: [PostDocument [], number] = await this.PostsQueryRepository.allPostsWithFilter(blogId, query); // 
+        const [posts, totalCount]: [PostDocument [], number] = await this.PostsQueryRepository.allPostsWithFilter(blogId, query); 
         const result = await Promise.all(posts.map(async(i) => {
             const blogName: string = await this.BlogExportQueryService.getBlogName(i.blogId);
             return PostViewDto.mapToView(i, blogName)
