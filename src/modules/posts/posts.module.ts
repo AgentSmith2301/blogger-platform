@@ -7,10 +7,11 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Post, PostsSchema } from './domain/posts.entity.js';
 import { BlogsModule } from '../blogs/blogs.module.js';
 import { CommentsModule } from '../comments/comments.module.js';
+import { BlogPostController } from './api/blog.post.controller.js';
 
 @Module({
     imports: [MongooseModule.forFeature([{name: Post.name, schema: PostsSchema}]), BlogsModule, CommentsModule], 
-    controllers: [PostsController],
+    controllers: [PostsController, BlogPostController],
     providers: [PostsService, PostsRepository, PostsQueryRepository]
 })
 export class PostsModule {}

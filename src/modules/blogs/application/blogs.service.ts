@@ -4,22 +4,6 @@ import { BlogDto } from '../dto/blog.dto.js';
 import {Blog, BlogDocument, type BlogModelType} from '../domain/blogs.entity.js'
 import {InjectModel} from '@nestjs/mongoose'
 
-const inspectDependency = (value: unknown) => {
-    if (value === undefined) return 'undefined';
-    if (value === null) return 'null';
-
-    const dependency = value as {
-        constructor?: { name?: string };
-        modelName?: string;
-    };
-
-    return {
-        type: typeof value,
-        constructor: dependency.constructor?.name,
-        modelName: dependency.modelName,
-    };
-};
-
 @Injectable()
 export class BlogsService {
 

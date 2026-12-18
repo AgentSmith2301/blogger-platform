@@ -1,5 +1,6 @@
 export enum PostSortBy {
     createdAt = 'createdAt',
-    name = 'name',
-    description = 'description'
+    name = 'blogName',
+    description = 'description',
+    Title = 'title',
 }

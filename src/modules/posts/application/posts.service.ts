@@ -11,22 +11,6 @@ import { PaginatedViewDto } from '../../../core/dto/base.paginated.view-dto.js';
 import {CommentsExportService} from '../../comments/application/comments-export.service.service.js'
 import { CommentQueryParams } from '../../comments/api/imput-dto/comment.query-dto.js';
 
-const inspectDependency = (value: unknown) => {
-    if (value === undefined) return 'undefined';
-    if (value === null) return 'null';
-
-    const dependency = value as {
-        constructor?: { name?: string };
-        modelName?: string;
-    };
-
-    return {
-        type: typeof value,
-        constructor: dependency.constructor?.name,
-        modelName: dependency.modelName,
-    };
-};
-
 @Injectable()
 export class PostsService {
     constructor(
@@ -40,8 +24,8 @@ export class PostsService {
 
     async createPost(body: PostsDto): Promise<PostViewDto> { 
         const post: PostDocument = this.PostModel.createInstance(body);
-        const newPostInfo: PostDocument = await this.PostRepo.save(post);
         const blogName: string = await this.BlogExportQueryService.getBlogName(post.blogId)
+        const newPostInfo: PostDocument = await this.PostRepo.save(post);
         
         return PostViewDto.mapToView(newPostInfo, blogName)
     }
@@ -59,12 +43,35 @@ export class PostsService {
 
     async allPosts(query: PostQueryInfo): Promise<PaginatedViewDto<PostViewDto []>> {
         
-        const [posts, totalCount]: [PostDocument [], number] = await this.PostsQueryRepository.allPosts(query);
+        const [posts, totalCount]: [PostDocument [], number] = await this.PostsQueryRepository.allPostsWithFilter(null , query);
         
         const result = await Promise.all(posts.map(async(i) => {
             const blogName: string = await this.BlogExportQueryService.getBlogName(i.blogId);
             return PostViewDto.mapToView(i, blogName)
         }))
+
+        return PaginatedViewDto.mapToView({
+            items: result, 
+            page: query.pageNumber, 
+            size: query.pageSize, 
+            totalCount 
+        })
+
+    }
+
+    async getPostsFromBlogId(blogId: string, query: PostQueryInfo): Promise<PaginatedViewDto<PostViewDto []>> {
+
+        // interface PostWithBlogName extend PostDocument {
+        //     blogName: string;
+        // }
+
+        const [posts, totalCount]: [PostDocument [], number] = await this.PostsQueryRepository.allPostsWithFilter(blogId, query); // 
+        const result = await Promise.all(posts.map(async(i) => {
+            const blogName: string = await this.BlogExportQueryService.getBlogName(i.blogId);
+            return PostViewDto.mapToView(i, blogName)
+        }))
+
+        if(result.length === 0) throw new NotFoundException('posts with this blogId not faund')
 
 
         return PaginatedViewDto.mapToView({

@@ -44,6 +44,7 @@ export class BlogsController {
         return this.BlogService.deleteBlog(id)
     }
 
+    @HttpCode(HttpStatus.NO_CONTENT)
     @Put(':id')
     async updateBlog(@Param('id') id: string, @Body() body: BlogInputDto) : Promise<void> {
         return this.BlogService.updateBlog(id, body)

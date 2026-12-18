@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Blog, type BlogModelType } from '../domain/blogs.entity.js';
-import { InjectModel } from '@nestjs/mongoose';
+import { InjectModel,  } from '@nestjs/mongoose';
+import mongoose from 'mongoose'
 
 @Injectable()
 export class blogsExportQueryRepository {
@@ -10,6 +11,8 @@ export class blogsExportQueryRepository {
     ) {}
 
     async getBlogNameFromId(id: string): Promise<string> {
+
+        if(!mongoose.Types.ObjectId.isValid(id)) throw new BadRequestException('not korekt id')
         const blog = await this.BlogModel.findOne({_id:id});
 
         if(!blog) {
@@ -21,3 +24,7 @@ export class blogsExportQueryRepository {
 
 
 }
+
+
+
+

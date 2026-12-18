@@ -17,17 +17,56 @@ export class PostsQueryRepository {
         return this.PostModel.findOne({_id:id, deletedAt: null});
     }
 
-    async allPosts(query: PostQueryInfo): Promise<[PostDocument [], number]> {
-        let filter: QueryFilter<Post> = {deletedAt: null}
+    async allPostsWithFilter(blogId: string | null, query: PostQueryInfo): Promise<[PostDocument [], number]> {
+        let filter: QueryFilter<Post> = {};
+        if(!blogId) filter = {deletedAt: null}
+
+        if(blogId) {
+            if(!mongoose.Types.ObjectId.isValid(blogId.toString())) throw new BadRequestException('not korekt id')
+            filter = {deletedAt: null, blogId: blogId.toString()}
+        } 
         
-        const allPosts: PostDocument [] = await this.PostModel
-            .find(filter)
-            .sort({[query.sortBy]: query.sortDirection})
-            .skip(query.calculateSkip())
-            .limit(query.pageSize)
+        // const allPosts: PostDocument [] = await this.PostModel
+        //     .find(filter)
+        //     .sort({[query.sortBy]: query.sortDirection})
+        //     .skip(query.calculateSkip())
+        //     .limit(query.pageSize)
+
+        const allPosts = await this.PostModel.aggregate([
+            { $match: filter}, // что ищем 
+
+            { $addFields: { // обновляем поле blogId в объект ObjectId для возможности джойна с блогами
+                blogId: { $toObjectId: '$blogId' }
+            }},
+
+            { $lookup: { 
+                from: 'blogs',
+                localField: 'blogId',
+                foreignField: '_id',
+                as: 'blog',
+                pipeline: [{$project: {name: 1, _id: 0}}]
+            }},
+
+            { $unwind: '$blog' },
+
+            {$addFields: {
+                blogName: '$blog.name'
+            }},
+
+            { $project: {
+                blog: 0
+            }},
+
+            { $sort: {[query.sortBy]: query.sortDirection === 'asc' ? 1 : -1}},
+            { $skip: query.calculateSkip()},
+            { $limit: query.pageSize}
+        ])
+
+        console.log('allPosts ==> ', allPosts)
 
         const count: number = await this.PostModel.countDocuments(filter)
         let result: [PostDocument [] , number] = [allPosts, count]
         return result
     }
+
 }
