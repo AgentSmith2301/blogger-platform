@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { Post, PostDocument, type PostModelType } from '../domain/posts.entity.js';
+import { Post, PostDocument, PostWithBlogName, type PostModelType } from '../domain/posts.entity.js';
 import { InjectModel } from '@nestjs/mongoose';
 import mongoose, { QueryFilter } from 'mongoose';
 import { PaginatedViewDto } from '../../../core/dto/base.paginated.view-dto.js';
@@ -17,7 +17,7 @@ export class PostsQueryRepository {
         return this.PostModel.findOne({_id:id, deletedAt: null});
     }
 
-    async allPostsWithFilter(blogId: string | null, query: PostQueryInfo): Promise<[PostDocument [], number]> {
+    async allPostsWithFilter(blogId: string | null, query: PostQueryInfo): Promise<[PostWithBlogName [], number]> { // PostDocument
         let filter: QueryFilter<Post> = {};
         if(!blogId) filter = {deletedAt: null}
 
@@ -56,10 +56,8 @@ export class PostsQueryRepository {
             { $limit: query.pageSize}
         ])
 
-        console.log('allPosts ==> ', allPosts)
-
         const count: number = await this.PostModel.countDocuments(filter)
-        let result: [PostDocument [] , number] = [allPosts, count]
+        let result: [PostWithBlogName [] , number] = [allPosts, count]
         return result
     }
 

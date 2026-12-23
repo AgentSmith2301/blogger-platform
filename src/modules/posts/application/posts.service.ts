@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, Inject } from '@nestjs/common';
 import { PostsRepository } from '../infrastructure/posts.repository.js';
-import { Post, PostDocument, type PostModelType } from '../domain/posts.entity.js';
+import { Post, PostDocument, PostWithBlogName, type PostModelType } from '../domain/posts.entity.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { PostsDto } from '../dto/posts.dto.js';
 import { PostViewDto } from '../api/view-dto/post.view-dto.js';
@@ -61,16 +61,10 @@ export class PostsService {
 
     async getPostsFromBlogId(blogId: string, query: PostQueryInfo): Promise<PaginatedViewDto<PostViewDto []>> {
 
-        // TODO: подумать как сделать джойн с блогами в монго без отдельного запроса на каждый пост (через агрегацию)
-        // ты и так получил название блога , теперь нужно убрать добавление поля blogName в PostViewDto.mapToView 
-        // interface PostWithBlogName extend PostDocument {
-        //     blogName: string;
-        // }
-
-        const [posts, totalCount]: [PostDocument [], number] = await this.PostsQueryRepository.allPostsWithFilter(blogId, query); 
+        const [posts, totalCount]: [PostWithBlogName [], number] = await this.PostsQueryRepository.allPostsWithFilter(blogId, query);  // PostDocument
         const result = await Promise.all(posts.map(async(i) => {
-            const blogName: string = await this.BlogExportQueryService.getBlogName(i.blogId);
-            return PostViewDto.mapToView(i, blogName)
+            // const blogName: string = await this.BlogExportQueryService.getBlogName(i.blogId);
+            return PostViewDto.mapToView(i, i.blogName)
         }))
 
         if(result.length === 0) throw new NotFoundException('posts with this blogId not faund')

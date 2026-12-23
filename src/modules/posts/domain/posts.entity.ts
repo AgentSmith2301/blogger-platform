@@ -51,4 +51,7 @@ PostsSchema.loadClass(Post);
 export type PostDocument = HydratedDocument<Post>;
 export type PostModelType = Model<PostDocument> & typeof Post;
 
-
+// временное решение так как в PostViewDto мы добавляем поле blogName , а в PostDocument его нет , поэтому создаем интерфейс который расширяет PostDocument и добавляет поле blogName
+export  interface PostWithBlogName extends PostDocument {
+    blogName: string;
+}
